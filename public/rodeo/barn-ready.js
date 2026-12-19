@@ -78,9 +78,10 @@
   function quickRecord(old=null) {
     const selected=old?events.filter(e=>e.id===old.eventId):events.filter(e=>profile().events.includes(e.id));
     if(!selected.length){navigate('profile');notice('Choose the events you want to record, then save your profile.');return;}
-    if(!old&&activeEvent()?.type==='judged'&&!selected.some(e=>e.id===activeEvent().id)){navigate('profile');notice('Select this class in your profile to record a new result.');return;}
+    const active=state.view==='event'||state.view==='barrels'?activeEvent():null;
+    if(!old&&active?.type==='judged'&&!selected.some(e=>e.id===active.id)){navigate('profile');notice('Select this class in your profile to record a new result.');return;}
     const prior=entries().filter(x=>x.quickAt&&selected.some(e=>e.id===x.eventId)).sort((a,b)=>b.quickAt.localeCompare(a.quickAt))[0];
-    const current=selected.find(x=>x.id===activeEvent()?.id)||selected.find(x=>x.id===prior?.eventId)||selected[0];
+    const current=selected.find(x=>x.id===active?.id)||selected.find(x=>x.id===prior?.eventId)||selected[0];
     const known=rodeos().filter(x=>!x.legacy).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     dialog(old?'Edit class result':'Record a run or ride',
        '<p class="quick-intro">Save the result now. You can add the rest later.</p><div class="form-grid">'+
