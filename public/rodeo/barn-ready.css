@@ -86,3 +86,18 @@ body{background:linear-gradient(155deg,#eee1cb 0%,#f7f0e4 48%,#e8dfca 100%);colo
 .app-header :is(button,a):focus-visible,.quick-launch:focus-visible{outline-color:#f9da93;box-shadow:0 0 0 5px #305f51}
 /* Save confirmations must not block the next interaction. */
 #notice{pointer-events:none;max-width:calc(100vw - 24px)}
+
+/* Keep discipline selection calm, with one section per kind of competition. */
+.event-groups{display:grid;gap:20px}
+.event-group{min-width:0;margin:0;padding:8px 0 0;border:0}
+.event-group legend{font:700 1.35rem Georgia,serif;color:#33241b;padding:4px 0}
+.event-group .event-option{min-height:61px}
+.event-group .event-option:has(input:checked){border-color:#356a56;background:#f6f3e4;box-shadow:inset 3px 0 #356a56}
+.event-group .event-option .event-art{width:52px;height:52px}
+.quick-class:empty{display:none}
+.quick-value p.full{grid-column:1/-1}
+.judged-history{margin-top:18px}
+.judged-result{font-variant-numeric:tabular-nums;color:#245646;font-weight:800;overflow-wrap:anywhere;margin-block:7px}
+.recent-value{white-space:normal;text-align:right;max-width:150px}
+.judged-record .actions{margin-top:12px}
+@media(max-width:430px){.event-group .profile-options{grid-template-columns:1fr}.event-group .event-option{min-height:56px}}

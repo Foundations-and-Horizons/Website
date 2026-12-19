@@ -3,7 +3,7 @@
 const KEYS={profile:'barn-ready-profile-v1',entries:'barn-ready-entries-v1',rodeos:'barn-ready-rodeos-v1',barrelRuns:'turn-burn-runs',horses:'turn-burn-horses',travel:'turn-burn-travel',arenaInfo:'turn-burn-arena-info'};
 const groups=['entries','rodeos','barrelRuns','horses','travel'];
 const forbidden=new Set(['__proto__','constructor','prototype']);
-const strings=new Set(['id','date','startDate','endDate','name','event','eventId','rodeoName','arena','rodeoId','horseId','status','kind','round','notes','technique','videoLink','category','role','type','partner','stock','hazer','registeredName','contractor','ground','barrel1Notes','barrel2Notes','barrel3Notes']);
+const strings=new Set(['id','date','startDate','endDate','name','event','eventId','rodeoName','arena','rodeoId','horseId','status','kind','round','notes','technique','videoLink','category','role','type','partner','stock','hazer','registeredName','contractor','ground','barrel1Notes','barrel2Notes','barrel3Notes','className','ribbon']);
 const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const scalar=v=>v===null||(typeof v==='string'&&v.length<=100000)||typeof v==='boolean'||(typeof v==='number'&&Number.isFinite(v));

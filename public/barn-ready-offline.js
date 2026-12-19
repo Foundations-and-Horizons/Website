@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'barn-ready-public-shell-';
-const CACHE_NAME = CACHE_PREFIX + '1';
+const CACHE_NAME = CACHE_PREFIX + '2';
 const SHELL = '/rodeo/barn-ready.html';
 const LEGACY = '/rodeo/turn-and-burn.html';
 const ASSETS = new Set([
@@ -8,7 +8,7 @@ const ASSETS = new Set([
  '/rodeo/barn-ready-model.js', '/rodeo/barn-ready.js', '/rodeo/barn-ready-cleanup.js',
  '/rodeo/barn-ready-reliability.js', '/rodeo/barn-ready-reliability.css',
  ...['barn-ready-logo','barn-ready-icon-192','barn-ready-icon-512','barn-ready-icon-maskable-512','my-horses-logo','on-the-road-logo','turn-and-burn-logo'].map(x=>'/rodeo/'+x+'.png'),
- ...['bareback','breakaway','bulls','goats','poles','saddle','steer','team','tiedown'].map(x=>'/rodeo/event-logos/'+x+'.png'),
+ ...['bareback','breakaway','bulls','goats','poles','saddle','steer','team','tiedown','gymkhana','keyhole','scurry','quadrangle','pleasure','trail','horsemanship','reining','halter','showmanship','snaffle','other-class'].map(x=>'/rodeo/event-logos/'+x+'.png'),
  ...['calendar','home','profile'].map(x=>'/rodeo/nav-logos/'+x+'.png')
 ]);
 self.addEventListener('install', event => event.waitUntil((async()=>{
