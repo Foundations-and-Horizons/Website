@@ -2,6 +2,7 @@
   'use strict';
   const EVENTS = [
     {id:'barrels',name:'Barrel Racing',brand:'Turn & Burn',type:'timed',color:'#BE4B23',symbol:'barrel',horse:true,tag:'Find your line. Finish strong.'},
+    {id:'poles',name:'Pole Bending',brand:'Weave',type:'timed',color:'#665943',symbol:'poles',horse:true,tag:'Find your rhythm through the poles.'},
     {id:'breakaway',name:'Breakaway Roping',brand:'Bell Collar',type:'timed',color:'#2E7472',symbol:'loop',horse:true,tag:'A clean start. A quick catch.'},
     {id:'goats',name:'Goat Tying',brand:'Flank & Tie',type:'timed',color:'#84612D',symbol:'goat',horse:true,tag:'Dismount. Gather. Tie.'},
     {id:'tiedown',name:'Tie-Down Roping',brand:'Hooey',type:'timed',color:'#47637A',symbol:'calf',horse:true,tag:'Every catch. Every tie. Every finish.'},
