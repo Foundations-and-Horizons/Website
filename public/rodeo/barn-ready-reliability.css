@@ -1,0 +1,7 @@
+.barn-restore .dialog-body > p:first-child { margin-top:0; max-width:48ch; }
+.barn-restore .dialog-body > p[role="status"] { min-height:1.5rem; color:var(--ink,#2a211b); }
+.barn-restore [data-restore]:disabled { opacity:.55; cursor:not-allowed; }
+.barn-restore input[type="file"] { max-width:100%; width:100%; }
+.barn-restore .close, .barn-restore .button, footer.footer [data-barn-restore] { min-height:44px; }
+.barn-restore .close { min-width:44px; }
+footer.footer [data-barn-ready-offline] { color:#37664a; }

@@ -207,6 +207,7 @@ function icon(name,size,color,fill){
 var seq=0;
 function uid(){ return 'id'+Math.abs((Date.now()^(performance.now()*1000|0))).toString(36)+(seq++); }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shownTime(r){return r.status==='dq'?'DQ':r.status==='no-time'?'No time':fmtTime(r.time);}
 function fmtTime(sec){ if(sec===''||sec==null||isNaN(sec)) return '--'; return Number(sec).toFixed(2); }
 function fmtMoney(n){ n=Number(n)||0; return '$'+n.toLocaleString(undefined,{maximumFractionDigits:0}); }
 function fmtDate(d){ if(!d) return ''; var dt=new Date(d+'T00:00:00'); if(isNaN(dt)) return d;
@@ -334,7 +335,7 @@ function viewRuns(){
     var horse='<span class="chip gold">'+icon('horse',11,'var(--leather)')+esc(horseName(r.horseId))+'</span>';
     var draw=r.drawNumber?'<span class="chip">Draw #'+esc(r.drawNumber)+'</span>':'';
     var barrels=Number(r.barrelsDown)||0, penalty=Number(r.penaltySeconds)||0;
-    var runStatus=(barrels===0&&penalty===0)
+    var runStatus=r.status&&r.status!=='qualified'?'':(barrels===0&&penalty===0)
       ?'<span class="chip teal">Clean run</span>'
       :'<span class="chip rust">'+(barrels?barrels+' barrel'+(barrels===1?'':'s')+' down':'Penalty')+(penalty?' · +'+penalty+'s':'')+'</span>';
     var ground=r.ground?'<span class="chip denim">'+esc(r.ground)+'</span>':'';
@@ -342,14 +343,14 @@ function viewRuns(){
     var netLine=(Number(r.entryFee)||0)>0?'<div class="tny" style="margin-top:3px;">Net '+fmtMoney(net)+'</div>':'';
     return '<div class="card">'+
       '<div class="row between" style="align-items:flex-start;">'+
-        '<div style="padding-right:8px;min-width:0;"><div class="font-display" style="font-size:20px;font-weight:800;line-height:1.05;">'+esc(r.event)+'</div>'+
+        '<div style="padding-right:8px;min-width:0;"><div class="font-display" style="font-size:20px;font-weight:800;line-height:1.05;">'+esc(r.event||(r.kind==='practice'?'Practice run':'Barrel Racing run'))+'</div>'+
           '<div class="muted" style="font-size:12px;margin-top:2px;">'+esc(fmtDate(r.date))+'</div>'+
           '<div class="chips">'+horse+draw+
             '<span class="chip '+catClass(r.category)+'">'+catLabel(r.category)+'</span>'+
             '<span class="chip denim">'+icon('mappin',11,'var(--denim)')+esc(r.arena)+'</span>'+
             runStatus+ground+money+
           '</div></div>'+
-        '<div style="text-align:right;flex:none;"><div class="time">'+fmtTime(r.time)+'</div><div class="tny">seconds</div>'+netLine+'</div>'+
+        '<div style="text-align:right;flex:none;"><div class="time">'+shownTime(r)+'</div><div class="tny">'+(r.status&&r.status!=='qualified'?'':'seconds')+'</div>'+netLine+'</div>'+
       '</div>'+
       (r.notes?'<div style="font-size:14px;margin-top:10px;">'+esc(r.notes)+'</div>':'')+
       '<div class="row between" style="margin-top:12px;">'+
@@ -461,6 +462,7 @@ function renderModal(){
       field('Arena','<input class="inp" data-f="arena" list="arena-sug" value="'+esc(f.arena)+'" placeholder="e.g. Weber County Fairgrounds"><datalist id="arena-sug">'+alist+'</datalist>')+
       field('Arena type','<div class="seg denim">'+[['outdoor','Outdoor','sun'],['indoor','Indoor','building']].map(function(o){
         return '<button data-atype="'+o[0]+'" class="'+(f.arenaType===o[0]?'on':'')+'">'+icon(o[2],15)+o[1]+'</button>';}).join('')+'</div>')+
+      field('Result','<select class="inp" data-f="status" aria-label="Result">'+[['qualified','Qualified time'],['no-time','No time'],['dq','Disqualified']].map(function(o){return '<option value="'+o[0]+'" '+((f.status||'qualified')===o[0]?'selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>')+
       field('Time (seconds)','<input class="inp" type="number" step="0.01" inputmode="decimal" data-f="time" value="'+esc(f.time)+'" placeholder="17.23">')+
       field('Money won','<div class="prefix"><span>$</span><input class="inp" type="number" step="1" inputmode="numeric" data-f="earnings" value="'+esc(f.earnings)+'" placeholder="0"></div>')+
       field('Entry fee','<div class="prefix"><span>$</span><input class="inp" type="number" step="0.01" inputmode="decimal" data-f="entryFee" value="'+esc(f.entryFee||'')+'" placeholder="0"></div>')+
@@ -472,7 +474,7 @@ function renderModal(){
       field('Barrel 3 notes','<input class="inp" data-f="barrel3Notes" value="'+esc(f.barrel3Notes||'')+'" placeholder="Finish the run...">')+
       field('Run video','<input class="inp" data-f="videoLink" value="'+esc(f.videoLink||'')+'" placeholder="Demo link for now — phone video comes in Android">')+
       field('Notes','<textarea class="inp" data-f="notes" placeholder="Wide first turn, watch the gate...">'+esc(f.notes||'')+'</textarea>')+
-      '<button class="btn-block" style="background:var(--rust)" data-saverun>Save run</button>');
+      '<p data-run-error role="alert"></p><button class="btn-block" style="background:var(--rust)" data-saverun>Save run</button>');
   }
   if(m.kind==='arenaDetail'){
     var runs=S.runs.filter(function(r){return r.arena===m.name;}).sort(function(a,b){return (Number(a.time)||999)-(Number(b.time)||999);});
@@ -481,8 +483,8 @@ function renderModal(){
       var status=(barrels===0&&penalty===0)?'Clean run':(barrels?barrels+' barrel'+(barrels===1?'':'s')+' down':'Penalty')+(penalty?' · +'+penalty+'s':'');
       var barrelNotes=[r.barrel1Notes?'B1: '+r.barrel1Notes:'',r.barrel2Notes?'B2: '+r.barrel2Notes:'',r.barrel3Notes?'B3: '+r.barrel3Notes:''].filter(Boolean).join(' · ');
       return '<div class="substay" style="display:block;">'+
-        '<div class="row between" style="align-items:flex-start;"><div><div style="font-size:14px;font-weight:800;">'+esc(horseName(r.horseId))+' · '+esc(r.event)+'</div><div class="muted" style="font-size:12px;">'+esc(fmtDate(r.date))+' · '+catLabel(r.category)+(r.drawNumber?' · Draw #'+esc(r.drawNumber):'')+'</div></div>'+
-        '<div class="font-mono" style="font-weight:800;color:var(--rust);">'+fmtTime(r.time)+'</div></div>'+
+        '<div class="row between" style="align-items:flex-start;"><div><div style="font-size:14px;font-weight:800;">'+esc(horseName(r.horseId))+' · '+esc(r.event||(r.kind==='practice'?'Practice run':'Barrel Racing run'))+'</div><div class="muted" style="font-size:12px;">'+esc(fmtDate(r.date))+' · '+catLabel(r.category)+(r.drawNumber?' · Draw #'+esc(r.drawNumber):'')+'</div></div>'+
+        '<div class="font-mono" style="font-weight:800;color:var(--rust);">'+shownTime(r)+'</div></div>'+
         '<div class="chips" style="margin-top:7px;"><span class="chip '+(barrels===0&&penalty===0?'teal':'rust')+'">'+esc(status)+'</span>'+(r.ground?'<span class="chip denim">'+esc(r.ground)+'</span>':'')+'</div>'+
         (barrelNotes?'<div style="font-size:12px;margin-top:7px;">'+esc(barrelNotes)+'</div>':'')+
         (r.videoLink?'<div style="margin-top:7px;"><a class="chip teal" href="'+esc(r.videoLink)+'" target="_blank" rel="noreferrer">'+icon('video',12,'var(--teal)')+'Watch run</a></div>':'')+
@@ -546,18 +548,17 @@ document.addEventListener('click',function(e){
   // runs
   if(t.hasAttribute('data-newrun')){ S.form={id:uid(),date:'',event:'',arena:'',arenaType:'outdoor',horseId:(S.horses[0]&&S.horses[0].id)||'',drawNumber:'',category:'jackpot',time:'',entryFee:'',earnings:'',ground:'',barrelsDown:0,penaltySeconds:'',barrel1Notes:'',barrel2Notes:'',barrel3Notes:'',videoLink:'',notes:''}; S.modal={kind:'run',editing:false}; render(); return; }
   if(t.hasAttribute('data-editrun')){ var r=S.runs.find(function(x){return x.id===t.getAttribute('data-editrun');}); S.form=Object.assign({arenaType:arenaType(r.arena)||'outdoor'},r); S.modal={kind:'run',editing:true}; render(); return; }
-  if(t.hasAttribute('data-delrun')){ S.runs=S.runs.filter(function(x){return x.id!==t.getAttribute('data-delrun');}); persist(); render(); return; }
+  if(t.hasAttribute('data-delrun')){ if(!window.confirm('Delete this run?'))return; S.runs=S.runs.filter(function(x){return x.id!==t.getAttribute('data-delrun');}); persist(); render(); return; }
   if(t.hasAttribute('data-runsort')){ S.runSort=S.runSort==='date-desc'?'date-asc':S.runSort==='date-asc'?'time-asc':'date-desc'; render(); return; }
   if(t.hasAttribute('data-cat')){ S.form.category=t.getAttribute('data-cat'); render(); return; }
   if(t.hasAttribute('data-saverun')){
-    var f=S.form; if(!f.event||!f.arena) return;
-    var run={id:f.id,rodeoId:f.rodeoId||'',date:f.date,event:f.event,arena:f.arena,horseId:f.horseId||'',drawNumber:f.drawNumber||'',category:f.category,time:f.time,entryFee:Number(f.entryFee)||0,earnings:Number(f.earnings)||0,ground:f.ground||'',barrelsDown:Number(f.barrelsDown)||0,penaltySeconds:Number(f.penaltySeconds)||0,barrel1Notes:f.barrel1Notes||'',barrel2Notes:f.barrel2Notes||'',barrel3Notes:f.barrel3Notes||'',videoLink:f.videoLink||'',notes:f.notes||''};
+    var f=S.form, status=f.status||'qualified';
+    if(status==='qualified'&&!(Number(f.time)>0)){var err=document.querySelector('[data-run-error]');err.textContent='Enter a time greater than zero.';return;}
+    var run={...S.runs.find(function(x){return x.id===f.id;}),id:f.id,status:status,rodeoId:f.rodeoId||'',date:f.date,event:f.event,arena:f.arena,horseId:f.horseId||'',drawNumber:f.drawNumber||'',category:f.category,time:status==='qualified'?f.time:'',entryFee:Number(f.entryFee)||0,earnings:Number(f.earnings)||0,ground:f.ground||'',barrelsDown:Number(f.barrelsDown)||0,penaltySeconds:Number(f.penaltySeconds)||0,barrel1Notes:f.barrel1Notes||'',barrel2Notes:f.barrel2Notes||'',barrel3Notes:f.barrel3Notes||'',videoLink:f.videoLink||'',notes:f.notes||''};
     var ex=S.runs.some(function(x){return x.id===run.id;});
     S.runs = ex? S.runs.map(function(x){return x.id===run.id?run:x;}) : S.runs.concat([run]);
     // remember the arena's indoor/outdoor type
-    var cur=S.arenaInfo[f.arena]||{type:'',notes:''};
-    if(f.arenaType) cur.type=f.arenaType;
-    S.arenaInfo[f.arena]=cur;
+    if(f.arena){var cur=S.arenaInfo[f.arena]||{type:'',notes:''};if(f.arenaType)cur.type=f.arenaType;S.arenaInfo[f.arena]=cur;}
     persist(); S.modal=null; render(); return;
   }
 
