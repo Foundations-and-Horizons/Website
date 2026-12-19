@@ -54,8 +54,8 @@
   }
   function resultValue(r,event){if(event.type==='judged'||r.status!=='qualified')return null;const n=Number(event.type==='scored'?r.score:r.time);return Number.isFinite(n)&&n>0?n+(event.type==='timed'?(Number(r.penalty)||0):0):null;}
   function eventStats(entries,event){const rows=entries.filter(r=>r.kind!=='practice');if(event.type==='judged'){
-      const reported=rows.filter(r=>r.status==null||r.status==='qualified'||r.status==='judged'||r.status==='placed').map(judgedResult);
-      const judged=reported.filter(r=>r.placing!==null||r.ribbon||r.score!==null).length;
+      const reported=rows.filter(r=>r.status==null||r.status==='shown'||r.status==='qualified'||r.status==='judged'||r.status==='placed').map(judgedResult);
+      const judged=reported.length;
       return {total:rows.length,qualified:judged,best:null,average:null,rate:rows.length?Math.round(judged/rows.length*100):0,
         judged,placed:reported.filter(r=>r.placing!==null).length,ribboned:reported.filter(r=>r.ribbon).length};
     }const values=rows.map(r=>resultValue(r,event)).filter(n=>n!==null);return {total:rows.length,qualified:values.length,best:values.length?(event.type==='scored'?Math.max(...values):Math.min(...values)):null,average:values.length?values.reduce((s,n)=>s+n,0)/values.length:null,rate:rows.length?Math.round(values.length/rows.length*100):0};}

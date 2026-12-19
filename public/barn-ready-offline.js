@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'barn-ready-public-shell-';
-const CACHE_NAME = CACHE_PREFIX + '3';
+const CACHE_NAME = CACHE_PREFIX + '4';
 const SHELL = '/rodeo/barn-ready.html';
 const LEGACY = '/rodeo/turn-and-burn.html';
 const ASSETS = new Set([
